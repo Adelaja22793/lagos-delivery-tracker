@@ -1,8 +1,19 @@
 import pg from 'pg';
 import { config } from './config.js';
 
+// Hosted Postgres (Neon, Supabase, Render…) gives URLs ending in
+// ?sslmode=require. pg treats that as verify-full (encrypted AND certificate
+// checked) but prints a warning; saying verify-full explicitly keeps the same
+// behaviour without the noise.
+const connectionString = config.databaseUrl.replace(/sslmode=(require|prefer|verify-ca)\b/, 'sslmode=verify-full');
+
 // A pool keeps a few connections open and hands them out per query.
-export const pool = new pg.Pool({ connectionString: config.databaseUrl });
+export const pool = new pg.Pool({
+  connectionString,
+  // Neon URLs add channel_binding=require (extra protection for the password exchange)
+  enableChannelBinding: /channel_binding=require/.test(connectionString),
+  max: 5, // free database tiers allow few connections
+});
 
 export const query = (text, params) => pool.query(text, params);
 

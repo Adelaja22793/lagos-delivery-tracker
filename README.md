@@ -61,21 +61,25 @@ Run `npm test` for the unit tests (traffic model, router, workflow; no database 
 
 GitHub Pages only hosts static files, so it can't run the Node server or the database. The demo build (`npm run build:pages --prefix client`, i.e. `vite build --mode pages` with `VITE_DEMO=true`) swaps `api.js` and the socket for the in-browser stand-in, which imports the **same** routing, traffic and workflow modules from `server/src`, so ETAs match the real app. Open Dispatch, Rider and a tracking link in tabs of the same browser to watch updates flow.
 
-## Deploy online (free, on Render)
+## Deploy online (free: Render + Neon)
+
+The app runs on **Render** (free web service) and keeps its data in **Neon** (free PostgreSQL that doesn't expire; Render's own free database is deleted after 30 days).
+
+1. **Database:** sign up at [neon.com](https://neon.com) (no card needed) and create a project; pick the AWS Frankfurt region, the closest to Lagos. On the project dashboard click **Connect** and copy the connection string (`postgresql://…neon.tech/neondb?sslmode=require…`).
+2. **App:** click the button below, sign in to Render with GitHub, paste the Neon string when it asks for `DATABASE_URL`, and click **Deploy Blueprint**.
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Adelaja22793/lagos-delivery-tracker)
 
-`render.yaml` describes the whole setup (a *Blueprint*): one free web service that serves the API, Socket.IO and the built React app from a single URL, plus one free PostgreSQL database.
+On first boot the server sees the empty database and creates the tables and seed data itself.
 
-1. Click the button and sign in to Render with GitHub. Allow Render to see this repository.
-2. Click **Deploy Blueprint**. The first build takes a few minutes.
-3. Open the `https://lagos-delivery-tracker-….onrender.com` URL Render shows. On first boot the server notices the empty database and creates the tables and seed data itself.
+**Switching an existing Render deploy to Neon:** in the Render dashboard open the `lagos-delivery-tracker` service → **Environment** → edit `DATABASE_URL` → paste the Neon string → **Save, rebuild and deploy**. Once the site works, you can delete the old Render database.
 
 How production differs from development:
 
 - `npm run build` installs both halves and builds the React app into `client/dist`; `npm start` runs the server, which serves `client/dist` too (see `server/src/app.js`). One origin means no CORS and no proxy.
 - `CLIENT_URL` falls back to `RENDER_EXTERNAL_URL`, which Render sets, so SMS tracking links point at the live site.
-- Free-tier limits: the service sleeps after 15 minutes without traffic and takes about a minute to wake; the free database expires after 30 days (upgrade it, or delete and redeploy to start fresh).
+- `server/src/db.js` handles hosted-database URLs: `sslmode=require` means an encrypted, certificate-checked connection, and the pool is kept small because free tiers allow few connections.
+- Free-tier limits: the Render service sleeps after 15 minutes without traffic and takes about a minute to wake. Neon's free plan gives 1 GB of storage per project; its compute pauses when idle and wakes on the next query (a second or so), and your data stays.
 
 ---
 
