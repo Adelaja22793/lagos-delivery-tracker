@@ -4,6 +4,8 @@ A delivery tracking system for Lagos. A dispatcher books a package, a dispatch r
 
 **Stack:** React (Vite) · Node.js (Express) · PostgreSQL · Socket.IO · Leaflet + OpenStreetMap (free, no API key)
 
+**Live demo:** https://adelaja22793.github.io/lagos-delivery-tracker/ (browser-only version, see below)
+
 **What it teaches:** real-time data updates, map integration, status-management workflows, notification systems, and a simple time-dependent routing algorithm.
 
 ---
@@ -44,6 +46,18 @@ Open **http://localhost:5173**.
 Run `npm test` for the unit tests (traffic model, router, workflow; no database needed).
 
 ---
+
+## Two ways it's published
+
+| | GitHub Pages demo | Full app on Render |
+|---|---|---|
+| URL | `adelaja22793.github.io/lagos-delivery-tracker` | your `….onrender.com` URL |
+| Backend | none: an in-browser stand-in (`client/src/demo/backend.js`) | Node.js + Socket.IO |
+| Data | `localStorage`, per browser | PostgreSQL, shared by everyone |
+| Real time | across tabs of one browser (`BroadcastChannel`) | across all devices (WebSockets) |
+| Deploys | automatically on every push to `main` (`.github/workflows/pages.yml`) | Render Blueprint (`render.yaml`) |
+
+GitHub Pages only hosts static files, so it can't run the Node server or the database. The demo build (`npm run build:pages --prefix client`, i.e. `vite build --mode pages` with `VITE_DEMO=true`) swaps `api.js` and the socket for the in-browser stand-in, which imports the **same** routing, traffic and workflow modules from `server/src`, so ETAs match the real app. Open Dispatch, Rider and a tracking link in tabs of the same browser to watch updates flow.
 
 ## Deploy online (free, on Render)
 

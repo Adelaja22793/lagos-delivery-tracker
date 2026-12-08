@@ -135,3 +135,6 @@ table.traffic td, table.traffic th { padding: 0.3rem 0.2rem; text-align: left; b
   .topbar { flex-wrap: wrap; gap: 0.6rem; }
   main { padding: 1rem; }
 }
+
+.demo-banner { background: #fff9db; border-bottom: 1px solid #ffe066; padding: 0.5rem 1.5rem; font-size: 0.85rem; display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+.demo-banner button { padding: 0.2rem 0.6rem; font-size: 0.8rem; margin-left: auto; }

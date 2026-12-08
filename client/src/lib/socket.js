@@ -2,7 +2,11 @@
 import { useEffect, useState, useRef } from 'react';
 import { io } from 'socket.io-client';
 
-export const socket = io({ autoConnect: true });
+import { DEMO } from './api.js';
+import { demoSocket } from '../demo/backend.js';
+
+// The demo build swaps in a stand-in that works without a server.
+export const socket = DEMO ? demoSocket : io({ autoConnect: true });
 
 /**
  * Join a room (e.g. "track:LAG-DEMO42") while the component is mounted and

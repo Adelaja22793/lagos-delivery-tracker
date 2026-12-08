@@ -29,12 +29,13 @@ export function trackingUrl(code) {
  * Build the customer message for an event.
  * @param {string} kind created | picked_up | in_transit | nearby | delayed | delivered | cancelled
  * @param {object} d  delivery row joined with origin/destination/rider names
+ * @param {{trackingUrl?: string}} [opts] override the link (the browser demo uses its own)
  */
-export function composeMessage(kind, d) {
+export function composeMessage(kind, d, opts = {}) {
   const eta = d.eta_at ? `${formatTime(d.eta_at)} (about ${d.eta_minutes} min)` : 'soon';
   switch (kind) {
     case 'created':
-      return `Hi ${firstName(d.customer_name)}, your package "${d.package_description}" from ${d.origin_name} to ${d.destination_name} is booked. Track it live: ${trackingUrl(d.tracking_code)}`;
+      return `Hi ${firstName(d.customer_name)}, your package "${d.package_description}" from ${d.origin_name} to ${d.destination_name} is booked. Track it live: ${opts.trackingUrl ?? trackingUrl(d.tracking_code)}`;
     case 'picked_up':
       return `${firstName(d.rider_name ?? 'Your rider')} has picked up your package at ${d.origin_name}. Estimated arrival: ${eta}.`;
     case 'in_transit':

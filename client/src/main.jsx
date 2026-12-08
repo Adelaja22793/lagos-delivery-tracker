@@ -13,7 +13,7 @@ import { ToastProvider } from './components/Toasts.jsx';
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ToastProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
         <Routes>
           <Route element={<App />}>
             <Route index element={<Home />} />
