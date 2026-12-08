@@ -4,7 +4,9 @@ A delivery tracking system for Lagos. A dispatcher books a package, a dispatch r
 
 **Stack:** React (Vite) · Node.js (Express) · PostgreSQL · Socket.IO · Leaflet + OpenStreetMap (free, no API key)
 
-**Live demo:** https://adelaja22793.github.io/lagos-delivery-tracker/ (browser-only version, see below)
+**Live:**
+- Full app (Node + PostgreSQL + Socket.IO on Render): https://lagos-delivery-tracker.onrender.com · try the tracking link [/track/LAG-DEMO42](https://lagos-delivery-tracker.onrender.com/track/LAG-DEMO42). Free tier, so the first visit after a quiet spell takes about a minute to wake up.
+- Browser-only demo (GitHub Pages): https://adelaja22793.github.io/lagos-delivery-tracker/
 
 **What it teaches:** real-time data updates, map integration, status-management workflows, notification systems, and a simple time-dependent routing algorithm.
 
@@ -51,7 +53,7 @@ Run `npm test` for the unit tests (traffic model, router, workflow; no database 
 
 | | GitHub Pages demo | Full app on Render |
 |---|---|---|
-| URL | `adelaja22793.github.io/lagos-delivery-tracker` | your `….onrender.com` URL |
+| URL | [adelaja22793.github.io/lagos-delivery-tracker](https://adelaja22793.github.io/lagos-delivery-tracker/) | [lagos-delivery-tracker.onrender.com](https://lagos-delivery-tracker.onrender.com) |
 | Backend | none: an in-browser stand-in (`client/src/demo/backend.js`) | Node.js + Socket.IO |
 | Data | `localStorage`, per browser | PostgreSQL, shared by everyone |
 | Real time | across tabs of one browser (`BroadcastChannel`) | across all devices (WebSockets) |
