@@ -45,6 +45,24 @@ Run `npm test` for the unit tests (traffic model, router, workflow; no database 
 
 ---
 
+## Deploy online (free, on Render)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Adelaja22793/lagos-delivery-tracker)
+
+`render.yaml` describes the whole setup (a *Blueprint*): one free web service that serves the API, Socket.IO and the built React app from a single URL, plus one free PostgreSQL database.
+
+1. Click the button and sign in to Render with GitHub. Allow Render to see this repository.
+2. Click **Deploy Blueprint**. The first build takes a few minutes.
+3. Open the `https://lagos-delivery-tracker-….onrender.com` URL Render shows. On first boot the server notices the empty database and creates the tables and seed data itself.
+
+How production differs from development:
+
+- `npm run build` installs both halves and builds the React app into `client/dist`; `npm start` runs the server, which serves `client/dist` too (see `server/src/app.js`). One origin means no CORS and no proxy.
+- `CLIENT_URL` falls back to `RENDER_EXTERNAL_URL`, which Render sets, so SMS tracking links point at the live site.
+- Free-tier limits: the service sleeps after 15 minutes without traffic and takes about a minute to wake; the free database expires after 30 days (upgrade it, or delete and redeploy to start fresh).
+
+---
+
 ## Architecture
 
 ```

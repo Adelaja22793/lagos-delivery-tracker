@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
 import { config } from './config.js';
@@ -8,6 +10,18 @@ export function createApp() {
   app.use(cors({ origin: config.clientUrl }));
   app.use(express.json());
   app.use('/api', api);
+
+  // In production the server also serves the built React app (client/dist),
+  // so the site, the API and Socket.IO share one URL.
+  const clientDist = path.resolve(import.meta.dirname, '../../client/dist');
+  if (fs.existsSync(clientDist)) {
+    app.use(express.static(clientDist));
+    // Any other GET (e.g. /track/LAG-DEMO42) gets index.html; React Router takes over.
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' || req.path.startsWith('/api')) return next();
+      res.sendFile(path.join(clientDist, 'index.html'));
+    });
+  }
 
   app.use((req, res) => res.status(404).json({ error: 'Not found' }));
   // Central error handler: HttpError -> its status, anything else -> 500.
