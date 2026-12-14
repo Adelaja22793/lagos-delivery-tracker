@@ -6,6 +6,7 @@ import { refreshActiveEtas } from './services/deliveries.js';
 import { stopAll } from './services/simulator.js';
 import { pool } from './db.js';
 import { isDatabaseReady, setupDatabase } from './setup.js';
+import { migrate } from './migrate.js';
 
 const server = http.createServer(createApp());
 initRealtime(server);
@@ -18,6 +19,7 @@ if (!(await isDatabaseReady())) {
   console.log('Empty database: creating tables and seeding Lagos data…');
   await setupDatabase();
 }
+await migrate(); // upgrade older databases in place
 
 server.listen(config.port, () => {
   console.log(`Lagos tracker API on http://localhost:${config.port}/api`);

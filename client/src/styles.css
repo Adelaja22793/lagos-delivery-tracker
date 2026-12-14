@@ -138,3 +138,13 @@ table.traffic td, table.traffic th { padding: 0.3rem 0.2rem; text-align: left; b
 
 .demo-banner { background: #fff9db; border-bottom: 1px solid #ffe066; padding: 0.5rem 1.5rem; font-size: 0.85rem; display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
 .demo-banner button { padding: 0.2rem 0.6rem; font-size: 0.8rem; margin-left: auto; }
+
+/* Riders panel */
+.rider-list { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.rider-list li { padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+.rider-list li:last-child { border-bottom: none; }
+.rider-list li.inactive { opacity: 0.6; }
+.rider-row-actions { display: flex; gap: 0.4rem; margin-top: 0.4rem; }
+.rider-row-actions button { padding: 0.25rem 0.7rem; font-size: 0.85rem; }
+.rider-form { background: #f8faf9; border: 1px dashed var(--border); border-radius: 8px; padding: 0.7rem; margin: 0.5rem 0; }
+button.link { border: none; background: none; color: var(--green-dark); padding: 0.3rem 0; font-size: 0.85rem; text-decoration: underline; }

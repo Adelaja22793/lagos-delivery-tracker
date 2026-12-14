@@ -10,6 +10,7 @@ import StatusBadge from '../components/StatusBadge.jsx';
 import EtaByHour from '../components/EtaByHour.jsx';
 import TrafficPanel from '../components/TrafficPanel.jsx';
 import StatusTimeline from '../components/StatusTimeline.jsx';
+import RidersPanel from '../components/RidersPanel.jsx';
 import { useToast } from '../components/Toasts.jsx';
 
 const EMPTY_FORM = { customerName: '', customerPhone: '', packageDescription: '', originId: '', destinationId: '', riderId: '' };
@@ -48,7 +49,10 @@ export default function Dispatch() {
     notification: (n) => {
       if (n.channel === 'sms') setOutbox((o) => [n, ...o].slice(0, 50));
     },
+    'riders:changed': () => loadRiders(),
   });
+
+  const loadRiders = () => api.get('/riders').then(setRiders);
 
   useEffect(() => {
     if (!selectedId) return setSelected(null);
@@ -127,7 +131,7 @@ export default function Dispatch() {
           <label>Rider
             <select required value={form.riderId} onChange={set('riderId')}>
               <option value="">Assign a rider…</option>
-              {riders.map((r) => (
+              {riders.filter((r) => r.active !== false).map((r) => (
                 <option key={r.id} value={r.id}>{VEHICLE_ICON[r.vehicle]} {r.name} ({r.active_jobs} active)</option>
               ))}
             </select>
@@ -147,6 +151,8 @@ export default function Dispatch() {
           )}
           <button className="primary" disabled={busy}>{busy ? 'Booking…' : 'Book and notify customer'}</button>
         </form>
+
+        <RidersPanel riders={riders} onChanged={loadRiders} />
 
         <div className="card">
           <h2>Deliveries <span className="muted small">{active.length} active</span></h2>

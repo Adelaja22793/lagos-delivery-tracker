@@ -218,7 +218,9 @@ travel time = distance / free-flow speed × multiplier
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/api/locations` | Seeded Lagos areas |
-| GET | `/api/riders` | Riders with active job counts |
+| GET | `/api/riders` | Riders with active/completed job counts |
+| POST | `/api/riders` | Add a rider `{name, phone, vehicle, plate}` |
+| PATCH | `/api/riders/:id` | Edit any of those fields, or `{active: false}` / `{active: true}` to deactivate / reactivate |
 | GET | `/api/traffic?at=&rain=` | Congestion on every corridor, both directions |
 | GET | `/api/eta?origin=&destination=&vehicle=&rain=&departAt=` | Route, ETA and ETA for each hour |
 | GET | `/api/deliveries?riderId=&status=` | List (dispatcher/rider) |
@@ -241,6 +243,8 @@ curl localhost:4000/api/track/LAG-DEMO42 | jq '.status, .etaMinutes'
 
 ## Things to know
 
+- **Managing riders:** Dispatch → *Riders* lets you add, edit, deactivate and reactivate riders. Riders are never deleted, because past deliveries refer to them; a deactivated rider just stops appearing for new jobs. A rider with active deliveries can't be deactivated until those are finished or cancelled. Phone numbers like `0803 123 4567` are stored as `+2348031234567` (`server/src/services/riderRules.js`).
+- **Database upgrades:** `server/src/migrate.js` runs small, safe `ALTER TABLE … IF NOT EXISTS` statements on every start, so an existing live database picks up new columns without being wiped.
 - **No login yet.** The rider app lets you pick any rider, and dispatch is open. The server already checks `riderId` on rider actions; adding real auth (e.g. JWT, or phone number + OTP, which is common in Nigeria) is the obvious next step.
 - **"Share my GPS"** uses the browser's location. Outside Lagos the rider will be far from the route and the ETA will look odd. Use *Simulate drive* instead.
 - **Simulator speed:** at 30×, one real second is 30 seconds of riding. The displayed ETA is still in real-world minutes, so it counts down faster than the clock.

@@ -6,6 +6,7 @@ import { trafficSnapshot, lagosClock } from '../eta/traffic.js';
 import { STATUSES, TRANSITIONS, STATUS_LABELS } from '../services/workflow.js';
 import * as deliveries from '../services/deliveries.js';
 import * as simulator from '../services/simulator.js';
+import * as riders from '../services/riders.js';
 
 export const api = Router();
 
@@ -21,11 +22,16 @@ api.get('/locations', async (req, res) => {
 });
 
 api.get('/riders', async (req, res) => {
-  const { rows } = await query(
-    `SELECT r.*, COUNT(d.id) FILTER (WHERE d.status IN ('pending','picked_up','in_transit'))::int AS active_jobs
-     FROM riders r LEFT JOIN deliveries d ON d.rider_id = r.id GROUP BY r.id ORDER BY r.name`,
-  );
-  res.json(rows);
+  res.json(await riders.listRiders());
+});
+
+api.post('/riders', async (req, res) => {
+  res.status(201).json(await riders.createRider(req.body ?? {}));
+});
+
+// Edit details, or { active: false } to deactivate / { active: true } to reactivate.
+api.patch('/riders/:id', async (req, res) => {
+  res.json(await riders.updateRider(Number(req.params.id), req.body ?? {}));
 });
 
 // Live traffic on every corridor. ?at=ISO-date to look at another time.

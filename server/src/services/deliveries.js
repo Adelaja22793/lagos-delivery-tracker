@@ -150,8 +150,9 @@ export async function createDelivery(input, { trackingCode: fixedCode, now = new
 
   let vehicle;
   if (input.riderId) {
-    const { rows } = await query('SELECT vehicle FROM riders WHERE id = $1', [input.riderId]);
+    const { rows } = await query('SELECT vehicle, active FROM riders WHERE id = $1', [input.riderId]);
     if (!rows[0]) throw new HttpError(400, 'Unknown rider');
+    if (!rows[0].active) throw new HttpError(409, 'That rider is deactivated. Reactivate them or pick another rider.');
     vehicle = rows[0].vehicle;
   }
 

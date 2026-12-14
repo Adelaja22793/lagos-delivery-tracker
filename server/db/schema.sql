@@ -24,6 +24,7 @@ CREATE TABLE riders (
   phone       TEXT NOT NULL,
   vehicle     TEXT NOT NULL CHECK (vehicle IN ('bike', 'van', 'car')),
   plate       TEXT,
+  active      BOOLEAN NOT NULL DEFAULT true,  -- inactive riders get no new jobs
   current_lat DOUBLE PRECISION,
   current_lng DOUBLE PRECISION,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()

@@ -56,3 +56,9 @@ export function broadcastNotification(n, trackingCode) {
   emit('dispatch', 'notification', payload);
   if (n.channel === 'in_app') emit(`track:${trackingCode}`, 'notification', payload);
 }
+
+/** Tell dispatch and rider screens to reload the rider list. */
+export function broadcastRidersChanged() {
+  if (!io) return;
+  io.emit('riders:changed');
+}

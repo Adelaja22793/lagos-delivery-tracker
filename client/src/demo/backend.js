@@ -16,6 +16,7 @@ import { findRoute, etaByHour, majorCorridor, remainingMinutes, locateOnRoute, a
 import { trafficSnapshot, lagosClock, congestionMultiplier } from '../../../server/src/eta/traffic.js';
 import { canTransition, STATUSES, TRANSITIONS, STATUS_LABELS } from '../../../server/src/services/workflow.js';
 import { composeMessage } from '../../../server/src/services/notifications.js';
+import { validateRider } from '../../../server/src/services/riderRules.js';
 
 const STORAGE_KEY = 'lagos-tracker-demo-v1';
 const NEARBY_MINUTES = 5;
@@ -175,6 +176,7 @@ function createDelivery(input, { trackingCode, now = new Date() } = {}) {
   }
   if (input.originId === input.destinationId) fail('Origin and destination must differ');
   const rider = input.riderId ? db.riders.find((r) => r.id === Number(input.riderId)) ?? fail('Unknown rider') : null;
+  if (rider && rider.active === false) fail('That rider is deactivated. Reactivate them or pick another rider.');
   const route = findRoute(input.originId, input.destinationId, { departAt: now, vehicle: rider?.vehicle });
   const place = (id) => { const n = getNode(id); return { id, name: n.name, lat: n.lat, lng: n.lng }; };
   const d = {
@@ -319,7 +321,7 @@ const startEtaRefresh = () => refreshTimer ??= setInterval(() => {
 
 function seed() {
   db = { seq: { delivery: 0, event: 0, notification: 0 }, riders: [], deliveries: [], events: [], notifications: [] };
-  db.riders = SEED_RIDERS.map((r, i) => ({ id: i + 1, ...r }));
+  db.riders = SEED_RIDERS.map((r, i) => ({ id: i + 1, ...r, active: true }));
   const ago = (m) => new Date(Date.now() - m * 60_000);
 
   createDelivery({ customerName: 'Adaeze Nwosu', customerPhone: '+2348051112233', packageDescription: 'Laptop charger from Computer Village', originId: 'ikeja', destinationId: 'victoria_island', riderId: 1 }, { now: ago(5) });
@@ -341,6 +343,54 @@ function seed() {
 }
 
 // ---------------------------------------------------------------------------
+// Riders (mirror server/src/services/riders.js)
+// ---------------------------------------------------------------------------
+
+const ACTIVE = ['pending', 'picked_up', 'in_transit'];
+
+function listRiders() {
+  return db.riders.map((r) => ({
+    ...r,
+    active: r.active !== false,
+    active_jobs: db.deliveries.filter((d) => d.riderId === r.id && ACTIVE.includes(d.status)).length,
+    completed_jobs: db.deliveries.filter((d) => d.riderId === r.id && d.status === 'delivered').length,
+  })).sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name));
+}
+
+function cleanRider(input, opts) {
+  try { return validateRider(input, opts); } catch (err) { return fail(err.message); }
+}
+
+function assertPhoneFree(phone, exceptId) {
+  const other = db.riders.find((r) => r.phone === phone && r.id !== exceptId);
+  if (other) fail(`${other.name} already uses that phone number`);
+}
+
+function createRider(input) {
+  const r = cleanRider(input);
+  assertPhoneFree(r.phone);
+  const id = Math.max(0, ...db.riders.map((x) => x.id)) + 1;
+  db.riders.push({ id, ...r, active: true });
+  emit(['dispatch', 'riders'], 'riders:changed', null);
+  return listRiders().find((x) => x.id === id);
+}
+
+function updateRider(id, input) {
+  id = Number(id);
+  const changes = cleanRider(input, { partial: true });
+  if (!Object.keys(changes).length) fail('Nothing to update');
+  const rider = db.riders.find((r) => r.id === id) ?? fail('Rider not found');
+  if (changes.phone) assertPhoneFree(changes.phone, id);
+  if (changes.active === false) {
+    const n = db.deliveries.filter((d) => d.riderId === id && ACTIVE.includes(d.status)).length;
+    if (n > 0) fail(`This rider still has ${n} active deliver${n === 1 ? 'y' : 'ies'}. Finish or cancel them first.`);
+  }
+  Object.assign(rider, changes);
+  emit(['dispatch', 'riders'], 'riders:changed', null);
+  return listRiders().find((x) => x.id === id);
+}
+
+// ---------------------------------------------------------------------------
 // The "REST API"
 // ---------------------------------------------------------------------------
 
@@ -358,9 +408,9 @@ export async function handle(method, fullPath, body = {}) {
       case 'GET /health': return { ok: true, demo: true };
       case 'GET /meta': return { statuses: STATUSES, transitions: TRANSITIONS, labels: STATUS_LABELS };
       case 'GET /locations': return [...AREAS].sort((a, b) => a.name.localeCompare(b.name));
-      case 'GET /riders':
-        return db.riders.map((r) => ({ ...r, active_jobs: db.deliveries.filter((d) => d.riderId === r.id && ['pending', 'picked_up', 'in_transit'].includes(d.status)).length }))
-          .sort((a, b) => a.name.localeCompare(b.name));
+      case 'GET /riders': return listRiders();
+      case 'POST /riders': { const r = createRider(body); save(); return r; }
+      case 'PATCH /riders/:id': { const r = updateRider(id, body); save(); return r; }
       case 'GET /traffic': {
         const at = q.at ? new Date(q.at) : new Date();
         return { at, lagosHour: lagosClock(at).hour, rain: q.rain === 'true', corridors: trafficSnapshot(at, { rain: q.rain === 'true' }) };

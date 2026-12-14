@@ -38,6 +38,7 @@ export default function Rider() {
     },
     'delivery:location': (p) => setJobs((list) => list.map((d) => (d.id === p.id ? applyLocation(d, p) : d))),
   });
+  useRoom('riders', { 'riders:changed': () => api.get('/riders').then(setRiders) });
 
   // Stop GPS sharing when leaving the page
   useEffect(() => () => watchRef.current != null && navigator.geolocation.clearWatch(watchRef.current), []);
@@ -96,7 +97,7 @@ export default function Rider() {
         <label>I am
           <select value={riderId} onChange={(e) => { setRiderId(e.target.value); setOpenId(null); }}>
             <option value="">Choose rider…</option>
-            {riders.map((r) => <option key={r.id} value={r.id}>{VEHICLE_ICON[r.vehicle]} {r.name}</option>)}
+            {riders.filter((r) => r.active !== false || String(r.id) === String(riderId)).map((r) => <option key={r.id} value={r.id}>{VEHICLE_ICON[r.vehicle]} {r.name}{r.active === false ? ' (inactive)' : ''}</option>)}
           </select>
         </label>
         {me && <span className="muted small">{me.plate} · {activeJobs.length} active job(s)</span>}
